@@ -11,7 +11,7 @@ https://glitch-4kb.github.io/
 ## 檔案
 
 - `index.html`、`css/site.css`、`js/site.js`：頁面本體。`js/led.js` 房間裡的 LED 牆，`js/stage.js` 歌曲舞台，`js/book.js` 翻頁日記，`js/sky.js` 黑洞先生的碎片和夜空裡的像素貓。
-- `data.json`：影片、直播時間、日記、她記得的人數。`.github/workflows/sync.yml` 每 30 分鐘跑一次 `scripts/sync.mjs` 更新，不用手動改。
+- `data.json`：影片、直播時間、日記、她記得的人數。`.github/workflows/site.yml` 每 30 分鐘跑一次 `scripts/sync.mjs`，有變就重新發佈，不用手動改。推到 `main` 也會發佈。
 - `js/song.json`：《格莉奇 4KB》每個字的時間，和人聲、鼓點的大小；她的嘴型、燈光、螢光棒照這份走。
 - `live/`、`js/glitch-closet.js`：會動的她，從 `yazelin/ai-brain-site`（`ede3199`）複製。這裡改過三處，重新複製時要補回來：
   - `live/pet.html` 的 `petSleep`：捲到看不見就停下來，算不動的手機隔一格算一次

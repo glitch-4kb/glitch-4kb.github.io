@@ -1,0 +1,30 @@
+# 抓最新的影片、直播時間、日記，再把整個網站發佈出去。
+# 兩件事放在同一個工作：自動提交不會觸發另一次發佈，分開做的話資料更新了網站也不會變。
+name: 更新並發佈官網
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: '7,37 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: site
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/sync.mjs
+      - id: data
+        run: |
+          if git diff --quiet data.json; then echo changed=no >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo changed=yes >> "$GITHUB_OUTPUT"
+          git config user.name '格莉奇'
+          git config user.email '375949764+glitch-4kb@users.noreply.github.com'
+          git commit -qam '更新影片、日記與行程'
+          git push || echo '有人剛好也在推，資料下一輪再存；這次照樣發佈'
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'schedule' || steps.data.outputs.changed == 'yes'
+        with: { path: . }
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        if: github.event_name != 'schedule' || steps.data.outputs.changed == 'yes'
