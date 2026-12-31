@@ -1,0 +1,16 @@
+{
+  "name": "格莉奇 GLITCH",
+  "short_name": "格莉奇",
+  "description": "只有 4KB 記憶體的 AI VTuber。直播時間、影片、歌與日記。",
+  "lang": "zh-Hant-TW",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1f1350",
+  "theme_color": "#1f1350",
+  "icons": [
+    { "src": "/img/icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>404｜格莉奇忘記這一頁了</title>
+<link rel="icon" href="/brand/glitch-cat-on-dark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"><link rel="stylesheet" href="/css/site.css">
+<style>body{background:var(--night);color:#fff;min-height:100svh;display:grid;align-items:end;overflow:hidden}main{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:100svh}.lost{padding:var(--pad)}.lost h1{all:unset;display:block;font-weight:900;line-height:1;font-size:clamp(96px,17vw,250px);color:#fff;-webkit-text-stroke:.12em var(--line);paint-order:stroke fill;transform:skewX(-7deg);transform-origin:0 100%;filter:var(--edge)}.lost p{font-size:clamp(18px,1.7vw,24px);font-weight:700;margin:1em 0 1.5em}#her{position:relative;inset:auto;left:auto;transform:none;align-self:end;width:min(100%,95svh);height:auto;aspect-ratio:880/850;justify-self:center}@media(max-width:800px){main{grid-template-columns:1fr;align-content:end}.lost{padding-bottom:0}}</style>
+</head>
+<body>
+<main><div class="lost"><h1>404</h1><p>這一頁我忘記了，可能被黑洞先生收走了。<br>首頁我還記得在哪，跟我來。</p><a class="btn" href="/">回首頁</a></div><div class="her" id="her"><img src="/img/still-plain.webp" alt="格莉奇"></div></main>
+<script type="module">
+import { mountPet, petUrl } from '/js/glitch-closet.js';
+const her = document.getElementById('her');
+if (!navigator.connection?.saveData) mountPet(her, '/' + petUrl({ outfit: '', cos: '', view: 'half' })).ready.then((p) => { her.classList.add('ready'); setTimeout(() => p.lab.MOVES['404']?.(), 500); }).catch(() => {});
+</script>
+</body>
+</html>

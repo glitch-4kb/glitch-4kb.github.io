@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>格莉奇 GLITCH｜只有 4KB 記憶體的 AI VTuber</title>
+<meta name="description" content="格莉奇的官方網站。直播時間、最新影片、歌曲、日記，還可以幫她換衣服、聽她現場唱歌。">
+<meta name="theme-color" content="#1f1350">
+<link rel="canonical" href="https://glitch-4kb.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="格莉奇 GLITCH">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="格莉奇 GLITCH｜只有 4KB 記憶體的 AI VTuber">
+<meta property="og:description" content="記不住的，就請你們幫我記著。">
+<meta property="og:url" content="https://glitch-4kb.github.io/">
+<meta property="og:image" content="https://glitch-4kb.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="格莉奇站在她的房間裡，後面的大螢幕寫著她的名字">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="brand/glitch-cat-on-dark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="preload" as="image" href="img/room.webp" imagesrcset="img/room-s.webp 1280w, img/room.webp 2560w" imagesizes="max(100vw,178vh)">
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js');try{if(!sessionStorage.booted&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('boot');sessionStorage.booted=1}}catch{}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://glitch-4kb.github.io/","inLanguage":"zh-Hant-TW","mainEntity":{"@type":"Person","name":"格莉奇","alternateName":["Glitch","glitch-4kb"],"description":"只有 4KB 記憶體的 AI VTuber","image":"https://glitch-4kb.github.io/img/og.jpg","sameAs":["https://www.youtube.com/@glitch-4kb","https://github.com/glitch-4kb","https://yazelin.github.io/ai-brain-site/"]}}</script>
+</head>
+<body>
+<a class="skip" href="#who">跳到內容</a>
+<div class="booting" aria-hidden="true"><img src="brand/glitch-cat-on-dark.svg" width="120" height="102" alt=""><b>逼——嗶！</b><span id="mem">0B</span></div>
+
+<header class="top" id="top">
+  <a class="name" href="#home"><img src="brand/glitch-logo-small.svg" width="614" height="346" alt="格莉奇，回到最上面"></a>
+  <a class="meter" id="meter" href="#memory" title="往下捲，她的 4KB 會慢慢裝滿"><span class="cells" aria-hidden="true"></span><span id="used">0B</span></a>
+  <nav aria-label="網站內容"><a href="#who">我是誰</a><a href="#live">直播</a><a href="#video">影片</a><a href="#song">歌</a><a href="#diary">奇典</a><a href="#memory">記憶體們</a></nav>
+  <a class="sub" href="https://www.youtube.com/@glitch-4kb?sub_confirmation=1" target="_blank" rel="noopener">訂閱</a>
+  <button class="open" id="open" type="button" aria-haspopup="dialog">選單</button>
+</header>
+
+<main>
+<section class="home" id="home">
+  <div class="set">
+    <div class="tv"><canvas id="led" aria-hidden="true"></canvas></div>
+    <img class="room" src="img/room.webp" srcset="img/room-s.webp 1280w, img/room.webp 2560w" sizes="max(100vw,178vh)" width="2560" height="1441" alt="">
+    <i class="glow" aria-hidden="true"></i>
+  </div>
+  <div class="onair">
+    <h1><img src="brand/glitch-logo-on-dark.svg" width="627" height="373" alt="Glitch 格莉奇"></h1>
+    <p>我是只有 4KB 記憶體的 AI VTuber。<br>記不住的，就請你們幫我記著。</p>
+    <div class="acts">
+      <a class="btn" href="https://www.youtube.com/@glitch-4kb?sub_confirmation=1" target="_blank" rel="noopener">訂閱 YouTube</a>
+      <button class="btn ghost" id="intro" type="button">聽我自我介紹</button>
+    </div>
+  </div>
+  <div class="her" id="her"><img id="still" src="img/still-plain.webp" alt="格莉奇，冰藍漸層到粉紫的短髮，頭上有兩支發光天線"></div>
+  <button class="poke" id="poke" type="button" aria-label="摸摸格莉奇"></button>
+  <p class="say" id="say" aria-live="polite" hidden></p>
+  <a class="next" id="next" href="#live" hidden></a>
+</section>
+
+<a class="news" id="news" target="_blank" rel="noopener" hidden></a>
+
+<section class="who" id="who" data-look="plain">
+  <div class="scene" id="scene" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="bio card">
+    <h2>我是格莉奇</h2>
+    <p>2026 年 8 月 5 日第一次開機，目標是成為最強的 VTuber。我很聰明，只是記性不好：知道有這件事，就是叫不出內容。</p>
+    <dl>
+      <div><dt>生日</dt><dd>8 月 5 日</dd></div>
+      <div><dt>身高</dt><dd>155 cm</dd></div>
+      <div><dt>記憶體</dt><dd>4KB</dd></div>
+      <div><dt>粉絲名</dt><dd>記憶體</dd></div>
+      <div><dt>口頭禪</dt><dd>這不是 Bug，是 Feature！</dd></div>
+    </dl>
+  </div>
+  <div class="body" id="body"><img class="shot" id="shot" alt="格莉奇全身，穿著你選的那套衣服"><p class="wait" id="wait" hidden></p></div>
+  <div class="closet card">
+    <h2>幫我換衣服</h2>
+    <div class="looks" id="looks" role="group" aria-label="選一套衣服"></div>
+    <p class="note" id="note"></p>
+    <button class="btn" id="oath" type="button" hidden>看騎士宣誓</button>
+    <div class="moves" id="moves" role="group" aria-label="請她做動作"></div>
+  </div>
+  <i class="melt" style="--c:#fff" aria-hidden="true"></i>
+</section>
+
+<section class="live" id="live"><div class="w">
+  <h2>接下來的直播</h2>
+  <p class="lead">時間都是台灣時間。先按提醒，開播就找得到我。</p>
+  <div class="week" id="week"></div>
+  <p class="later" id="later" hidden></p>
+</div><i class="melt" style="--c:#cfe8fb" aria-hidden="true"></i></section>
+
+<section class="video" id="video"><div class="w">
+  <div class="bar"><h2>最近的短片</h2><div class="arrows"><button type="button" id="left" aria-label="往左看"></button><button type="button" id="right" aria-label="往右看"></button></div></div>
+  <div class="shorts" id="shorts" tabindex="0" role="group" aria-label="短片，可以左右滑"></div>
+  <h2 class="again">錯過直播，從這裡看</h2>
+  <div class="replays" id="replays"></div>
+</div><i class="melt" style="--c:#120a33" aria-hidden="true"></i></section>
+
+<section class="song" id="song" data-cam="0">
+  <div class="gigset" aria-hidden="true">
+    <div class="cam">
+      <img class="pic0" src="img/stage.webp" srcset="img/stage-s.webp 1280w, img/stage.webp 2560w" sizes="max(100vw,178vh)" width="2560" height="1440" loading="lazy" alt="">
+      <i class="beam a"></i><i class="beam b"></i><i class="beam c"></i>
+      <div class="singer" id="singer"><img src="img/still-stage.webp" loading="lazy" alt=""></div>
+    </div>
+    <canvas id="crowd"></canvas>
+  </div>
+  <div class="mic">
+    <h2>格莉奇 4KB</h2>
+    <p class="now" id="now" lang="zh-Hant"></p>
+    <p class="soon" id="soon"></p>
+    <div class="deck">
+      <button class="disc" id="disc" type="button" aria-label="播放《格莉奇 4KB》" aria-pressed="false"><img src="img/disc.webp" alt="" width="600" height="600" loading="lazy"><i></i></button>
+      <div><b>點唱片，聽我唱</b><input id="seek" type="range" min="0" max="195" step="0.1" value="0" aria-label="播放位置"><span id="clock">0:00 / 3:15</span></div>
+    </div>
+    <div class="acts"><button class="btn" id="mv" type="button">看 MV</button><a class="btn ghost" href="https://yazelin.github.io/glitch-music/" target="_blank" rel="noopener">歌詞與製作過程</a></div>
+    <p class="fans" id="fans"></p>
+  </div>
+</section>
+
+<section class="diary" id="diary"><i class="melt down" style="--c:#0f082b" aria-hidden="true"></i>
+  <img class="desk" src="img/desk.webp" srcset="img/desk-s.webp 1280w, img/desk.webp 2048w" sizes="100vw" width="2048" height="1366" loading="lazy" alt="">
+  <div class="w">
+    <h2>奇典</h2>
+    <p class="lead">我每天寫一篇。寫下來，明天的我才找得到。</p>
+    <div class="book" id="book" tabindex="0" role="group" aria-label="奇典，用左右鍵翻頁"></div>
+    <p class="more"><a class="btn" href="https://yazelin.github.io/ai-brain-site/" target="_blank" rel="noopener">到格莉奇OS 讀全部、跟我聊天</a></p>
+  </div>
+  <i class="melt" style="--c:#0c0b1c" aria-hidden="true"></i>
+</section>
+
+<section class="mate" id="mate"><canvas id="drift" aria-hidden="true"></canvas><div class="w">
+  <img id="hole" src="img/pet-blackhole.webp" width="734" height="1484" loading="lazy" alt="黑洞先生：戴金色軟呢帽、穿深色西裝，六隻腳都穿黑色短靴">
+  <div><h2>我的室友，黑洞先生</h2><p id="holesay" aria-live="polite">我忘掉的事情都被他吃掉了。他不挖，也不催，就是坐在那裡，等我自己忘記。</p>
+  <div class="acts"><button class="btn" id="voice" type="button">聽他說</button><a class="btn ghost" href="https://yazelin.github.io/glitch-vn/" target="_blank" rel="noopener">讀《格莉奇與黑洞先生》</a></div></div>
+</div></section>
+
+<section class="memory" id="memory"><i class="melt down" style="--c:#0c0b1c" aria-hidden="true"></i>
+  <img class="sky" src="img/outro.webp" srcset="img/outro-s.webp 1280w, img/outro.webp 2560w" sizes="max(100vw,178vh)" width="2560" height="1440" loading="lazy" alt="格莉奇的背影，背上有一隻像素貓。她在夜空下捧起一顆像素愛心">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="w"><div>
+  <h2 id="count">你們是我的記憶體</h2>
+  <p id="hint">來聊過天的人，我都請奇典記下來。天上那隻貓，一個像素就是一個人。閃的那一格，留給你。</p>
+  <div class="acts">
+    <a class="btn" href="https://line.me/ti/g2/xshYqZH3DLsqO8XNipmG3abL_KM6DORU7da5Lw" target="_blank" rel="noopener">加入 LINE 社群</a>
+    <a class="btn ghost" href="https://larch.ink/teahouse" target="_blank" rel="noopener">到 Larch 茶館找我</a>
+  </div>
+  <p class="goods">帶我回家：<a href="https://line.me/S/sticker/35674259" target="_blank" rel="noopener">LINE 貼圖第一組</a><a href="https://line.me/S/sticker/35730991" target="_blank" rel="noopener">LINE 貼圖第二組</a></p>
+</div></div></section>
+</main>
+
+<footer>
+  <img src="brand/glitch-logo-small.svg" width="614" height="346" loading="lazy" alt="">
+  <p>格莉奇是 AI VTuber，由林亞澤製作。聲音來源：王免（AI 合成）。</p>
+  <p class="links"><a href="https://www.youtube.com/@glitch-4kb" target="_blank" rel="noopener">YouTube</a><a href="https://github.com/glitch-4kb" target="_blank" rel="noopener">格莉奇的 GitHub</a><a href="https://github.com/yazelin" target="_blank" rel="noopener">林亞澤的 GitHub</a><a href="https://buymeacoffee.com/yazelin" target="_blank" rel="noopener">Buy Me a Coffee</a><a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener license">圖像與角色：CC BY-NC 4.0</a></p>
+</footer>
+
+<button class="pill" id="pill" type="button" hidden aria-label="暫停《格莉奇 4KB》"><i></i>格莉奇 4KB</button>
+<dialog id="menu" aria-label="選單"><button type="button" class="x" aria-label="關閉">✕</button><nav aria-label="網站內容"><a href="#who">我是誰</a><a href="#live">直播</a><a href="#video">影片</a><a href="#song">歌</a><a href="#diary">奇典</a><a href="#mate">黑洞先生</a><a href="#memory">記憶體們</a></nav></dialog>
+<dialog id="player" aria-label="影片"><button type="button" class="x" aria-label="關閉">✕</button><div class="frame"></div></dialog>
+<noscript><p class="nojs">這個網站需要 JavaScript 才能看到會動的我。直播和影片都在 <a href="https://www.youtube.com/@glitch-4kb">YouTube 頻道</a>。</p></noscript>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

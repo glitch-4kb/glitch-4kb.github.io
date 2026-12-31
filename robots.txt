@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /live/
+
+Sitemap: https://glitch-4kb.github.io/sitemap.xml
