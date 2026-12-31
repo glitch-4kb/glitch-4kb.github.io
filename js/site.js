@@ -118,13 +118,14 @@ const TZ = 'Asia/Taipei', parts = (d) => Object.fromEntries(new Intl.DateTimeFor
 const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d), dayGap = (d) => Math.round((Date.parse(dayKey(d)) - Date.parse(dayKey(new Date()))) / 864e5), dayWord = (d) => ['今天', '明天'][dayGap(d)] ?? '';
 const thumb = (v, tall) => { const i = el('img', { alt: '', loading: 'lazy', src: `https://i.ytimg.com/vi/${v.id}/${tall ? 'oar2' : 'maxresdefault'}.jpg` }); i.onerror = () => { i.onerror = () => { i.style.visibility = 'hidden'; }; i.src = `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`; }; return el('span', { className: 'pic' }, i); };
 const LONG = 5 * 36e5, two = (n) => String(n).padStart(2, '0');
+const begun = (v) => v.live || new Date(v.start) <= Date.now();
 function left(v) { const ms = new Date(v.start) - Date.now(); if (v.live) return '直播中，快進來'; if (ms <= 0) return '開播時間到了，進來看看'; const m = Math.floor(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return d ? `還有 ${d} 天 ${h} 小時` : h ? `還有 ${h} 小時 ${m % 60} 分` : `還有 ${m} 分 ${Math.floor(ms / 1000) % 60} 秒`; }
 function ics(v) { const f = (d) => d.toISOString().replace(/[-:]|\.\d+/g, ''), s = new Date(v.start), x = (t) => t.replace(/([,;\\])/g, '\\$1');
   const t = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//glitch-4kb//ZH', 'BEGIN:VEVENT', `UID:${v.id}@glitch-4kb`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(s)}`, `DTEND:${f(new Date(+s + 2 * 36e5))}`, `SUMMARY:${x('格莉奇直播：' + v.title)}`, `URL:https://youtu.be/${v.id}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:格莉奇要開播了', 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = el('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/calendar' })), download: `格莉奇直播-${dayKey(s)}.ics` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 
 const data = await fetch('data.json').then((r) => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(() => ({ videos: [], posts: [], people: null }));
-people = data.people;
+people = data.people; data.videos = data.videos.filter((v) => !v.gone);   // gone＝排好又取消的直播
 const upcoming = data.videos.filter((v) => v.start && !v.end && (v.live || new Date(v.start) > Date.now() - LONG)).sort((a, b) => a.start < b.start ? -1 : 1), clocks = [];
 const url = (v) => `https://www.youtube.com/watch?v=${v.id}`;
 /* 這七天：有排的日子放大，沒排的讓像素貓睡覺 */
@@ -132,17 +133,18 @@ for (let n = 0, first = true; n < 7; n++) {
   const at = new Date(Date.now() + n * 864e5), p = parts(at), gigs = upcoming.filter((v) => { const g = dayGap(new Date(v.start)); return g === n || (n === 0 && g < 0); }), day = el('article', { className: 'day' }), word = ['今天', '明天'][n] ?? `星期${p.weekday}`;
   if (!gigs.length) day.append(el('p', { className: 'date' }, `${p.month}/${p.day}`, el('small', { textContent: word })), el('p', { className: 'none', textContent: '還沒排' }), el('img', { src: 'brand/glitch-cat.svg', alt: '', width: 130, height: 110 }));
   else { day.classList.add('has'); if (first) day.classList.add('first'); first = false;
-    gigs.forEach((v, i) => { const q = parts(new Date(v.start)), l = el('p', { className: 'left' }); clocks.push([l, v]);
-      if (!i) day.append(el('p', { className: 'date' }, `${p.month}/${p.day}`, el('small', { textContent: `${word} ${q.hour}:${q.minute}` })));
-      day.append(el('div', { className: 'gig' }, el('a', { className: 'kv', href: url(v), target: '_blank', rel: 'noopener', ariaLabel: v.title }, thumb(v).firstChild), el('h3', { textContent: (i ? `${q.hour}:${q.minute}　` : '') + v.title }), l,
-        el('div', { className: 'acts' }, el('a', { className: 'btn', href: url(v), target: '_blank', rel: 'noopener', textContent: v.live ? '進去看' : '設提醒' }), el('button', { className: 'btn ghost', type: 'button', textContent: '加到行事曆', onclick: () => ics(v) })))); }); }
+    gigs.forEach((v, i) => { const q = parts(new Date(v.start)), late = dayGap(new Date(gigs[0].start)) < 0, l = el('p', { className: 'left' }), go = el('a', { className: 'btn', href: url(v), target: '_blank', rel: 'noopener' }), add = el('button', { className: 'btn ghost', type: 'button', textContent: '加到行事曆', onclick: () => ics(v) });
+      clocks.push(() => { l.textContent = left(v); go.textContent = begun(v) ? '進去看' : '設提醒'; add.hidden = begun(v); });
+      if (!i) day.append(el('p', { className: 'date' }, `${q.month}/${q.day}`, el('small', { textContent: `${late ? '昨天' : word} ${q.hour}:${q.minute}` })));
+      day.append(el('div', { className: 'gig' }, el('a', { className: 'kv', href: url(v), target: '_blank', rel: 'noopener', ariaLabel: v.title }, thumb(v).firstChild), el('h3', { textContent: (i ? `${late ? '今天 ' : ''}${q.hour}:${q.minute}　` : '') + v.title }), l,
+        el('div', { className: 'acts' }, go, add))); }); }
   $('week').append(day);
 }
 const later = upcoming.filter((v) => dayGap(new Date(v.start)) > 6);
 if (later.length) { $('later').hidden = false; $('later').append('再後面：', ...later.flatMap((v, i) => { const p = parts(new Date(v.start)); return [i ? '、' : '', el('a', { href: url(v), target: '_blank', rel: 'noopener', textContent: `${p.month}/${p.day} ${p.hour}:${p.minute} ${v.title}` })]; })); }
 else if (!upcoming.length) { $('later').hidden = false; $('later').append('下一場還沒排好。', el('a', { href: CHANNEL + '?sub_confirmation=1', target: '_blank', rel: 'noopener', textContent: '先訂閱頻道' }), '，排好就會通知你。'); }
-if (upcoming.length) { const v = upcoming[0], d = new Date(v.start), p = parts(d), s = el('strong'); clocks.push([s, v]); $('next').append(thumb(v), el('div', {}, el('span', { textContent: `下一場直播　${dayWord(d) || `${p.month}/${p.day}`} ${p.hour}:${p.minute}` }), el('b', { textContent: v.title }), s)); $('next').hidden = false; }
-const tickClock = () => { clocks.forEach(([n, v]) => { n.textContent = left(v); }); const v = upcoming[0]; if (!v) return; const s = Math.floor((new Date(v.start) - Date.now()) / 1000); wall.clock(v.live || s <= 0 ? 'LIVE' : `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`); };
+if (upcoming.length) { const v = upcoming[0], d = new Date(v.start), p = parts(d), at = `${dayWord(d) || `${p.month}/${p.day}`} ${p.hour}:${p.minute}`, s = el('strong'), tag = el('span'); clocks.push(() => { s.textContent = left(v); tag.textContent = begun(v) ? `${at} 開播` : `下一場直播　${at}`; }); $('next').append(thumb(v), el('div', {}, tag, el('b', { textContent: v.title }), s)); $('next').hidden = false; }
+const tickClock = () => { clocks.forEach((f) => f()); const v = upcoming[0]; if (!v) return; const s = Math.floor((new Date(v.start) - Date.now()) / 1000); wall.clock(begun(v) ? 'LIVE' : `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`); };
 tickClock(); setInterval(tickClock, 1000);
 
 const done = data.videos.filter((v) => !upcoming.includes(v) && !(v.start && !v.end && new Date(v.start) > Date.now()));

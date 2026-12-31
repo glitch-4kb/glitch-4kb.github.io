@@ -3,7 +3,7 @@
 name: 更新並發佈官網
 on:
   push: { branches: [main] }
-  # GitHub 的定時常常晚好幾小時，所以排密一點；要準時就從外面叫：gh workflow run site.yml -R glitch-4kb/glitch-4kb.github.io
+  # GitHub 的定時不準，排每 15 分鐘實測大約 50 分鐘跑一次；要馬上更新就從外面叫：gh workflow run site.yml -R glitch-4kb/glitch-4kb.github.io
   schedule: [{ cron: '3,18,33,48 * * * *' }]
   workflow_dispatch:
     inputs: { force: { description: 資料沒變也重新發佈, type: boolean, default: false } }
