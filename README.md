@@ -23,7 +23,8 @@ https://glitch-4kb.github.io/
 - `glitch-logo.svg` 正式版；`-on-dark` 外加白框，放在深色或花的背景；`-small` 給小尺寸，沒有貓和錯位色邊；`-white`、`-ink` 單色。
 - `glitch-cat*.svg` 衣服胸前那隻像素貓：`-peek` 是貼著卡片上緣探頭用的。牠是獨立的小夥伴，不要把貓耳加到字或她頭上（她頭上的是天線）。
 - `glitch-logo-4000.png` 給不能放 SVG 的地方（透明背景）。
-- `banner/` 是照 YouTube 橫幅重描的尖銳版，留給聖騎士這類帥氣的場合。
+- `youtube/` 頻道的日夜橫幅，跟首頁同一個房間。`banner-day.jpg`、`banner-night.jpg` 是成品，要改就改 `banner.html`。手機只看得到中間 1546×424，標誌和臉都要在裡面。每天 06:00、18:00 自動換。
+- `banner/` 是照舊的 YouTube 橫幅重描的尖銳版，留給聖騎士這類帥氣的場合。
 - 要改形狀就改 `build_logo.py` 再重跑，不要直接改 SVG。
 - 色票：外框 `#3a2391`、粉紅 `#f57fd0`、薄荷 `#6ff0e2`。
 

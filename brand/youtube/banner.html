@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><title>YouTube 橫幅</title>
+<!-- 日夜橫幅的原稿，2560×1440。開 ?m=day 或 ?m=night，截成 PNG 再轉 JPG。手機只看得到中間 1546×424，標誌和臉都要在裡面。 -->
+<style>
+@font-face{font-family:N;src:local("Noto Sans CJK TC Black")}
+*{margin:0}body{width:2560px;height:1440px;position:relative;overflow:hidden;background:#1b1050}
+canvas,img,div{position:absolute;left:0;top:0}
+#room{width:2560px;height:1441px}
+#logo{filter:drop-shadow(0 12px 26px #1a0a5cb0)}
+#tag{font:900 46px/1 N;color:#fff;white-space:nowrap;letter-spacing:.5px}
+</style><body><canvas id="led" width="1680" height="852" style="left:90px;top:84px"></canvas><img id="room"><canvas id="mid" width="2560" height="1440"></canvas><canvas id="her" width="2560" height="1440"></canvas><img id="logo"><div id="tag"></div><canvas id="front" width="2560" height="1440"></canvas>
+<script type="module">
+const q=new URLSearchParams(location.search),night=q.get('m')!=='day',pose=q.get('p')||'sing',tag=q.get('t')==='1';
+const load=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(u);i.src=u});
+const {CAT}=await import('../../js/fx.js');
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+/* LED 牆：每顆燈 12px */
+const P=12,C=140,W=71,low=Object.assign(document.createElement('canvas'),{width:C,height:W}),l=low.getContext('2d');
+const px=(x,y,w,h,c,a=1)=>{l.globalAlpha=a;l.fillStyle=c;l.fillRect(x,y,w,h);l.globalAlpha=1};
+const mixs=(stops,v)=>{for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){const[a,p]=stops[i-1],[b,q]=stops[i],k=(v-a)/(b-a);return`rgb(${p.map((n,j)=>Math.round(n+(q[j]-n)*k))})`}return`rgb(${stops.at(-1)[1]})`};
+const sky=night?[[0,[18,10,72]],[.35,[36,22,122]],[.62,[74,40,168]],[.85,[134,62,190]],[1,[196,92,200]]]:[[0,[20,118,240]],[.4,[52,160,255]],[.75,[120,205,255]],[1,[190,234,255]]];
+for(let y=0;y<W;y++)for(let x=0;x<C;x++){const v=y/W*9,f=v%1,d=((x*3+y*5)%7)/7;px(x,y,1,1,mixs(sky,Math.min(1,(Math.floor(v)+(f>.35+.5*d?1:0))/9)))}   // 天空分成幾層色帶，交界用點狀過渡
+const disc=(cx,cy,r,c)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*.6)px(cx+x,cy+y,1,1,c)};
+/* 雲：幾顆圓疊成一團，上緣亮、下緣暗 */
+const tone=night?['#ffc4f0','#b67be6','#8a56d2','#6a40b8']:['#ffffff','#f3f9ff','#dcedff','#bcdcff'];
+const cloud=(base,blobs)=>{const x0=Math.min(...blobs.map(b=>b[0]-b[2]))|0,x1=Math.max(...blobs.map(b=>b[0]+b[2]))|0,y0=Math.min(...blobs.map(b=>b[1]-b[2]))|0,has=(x,y)=>y<=base&&blobs.some(([a,b,r])=>(x-a)**2+(Math.min(y,b)-b)**2<=r*r+r*.7);
+ for(let y=y0;y<=base;y++)for(let x=x0;x<=x1;x++)if(has(x,y)){let up=0;while(up<9&&has(x-(up>3?1:0),y-up-1))up++;const j=(x+y)%2,lv=up<1+j*.9?0:up<4+j*2?1:up<8+j?2:3;px(x,y,1,1,tone[lv])}};
+if(night){for(let i=0;i<150;i++){const x=R()*C|0,y=R()*W*.8|0;px(x,y,1,1,['#fff','#bfe9ff','#f5b7ee','#8ff6ea'][R()*4|0],.25+R()*.55)}
+ for(const[x,y]of[[9,30],[24,10],[41,22],[98,7],[118,20],[36,44],[92,38],[110,33],[60,31]]){px(x,y,1,1,'#fff');for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])px(x+a,y+b,1,1,'#cfeaff',.7)}
+ disc(24,45,6,'#fff0b8');disc(27,43,5,mixs(sky,.62));
+}else{disc(24,45,8,'#fff3b8');disc(24,45,6,'#ffe06a');disc(23,44,3,'#fff0a0')}
+cloud(70,[[4,64,9],[14,60,8],[24,66,9],[36,68,7],[46,70,6]]);cloud(70,[[62,71,7],[74,67,8],[86,63,9],[98,66,10],[112,62,11],[126,65,12]]);
+if(!night){cloud(16,[[14,14,5],[20,12,5],[27,14,4],[32,16,3]]);cloud(25,[[96,23,4],[103,20,6],[111,22,4],[116,25,3]])}
+else{cloud(20,[[112,18,3],[118,16,4],[124,18,3]])}
+/* 天上的像素貓 */
+{const K=2,ox=57,oy=4;CAT.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='.')return;const face=y>4&&y<9&&x>1&&x<11;px(ox+x*K,oy+y*K,K,K,c==='N'&&!face?(night?'#8ff6ea':'#ffffff'):c==='P'?(night?'#f57fd0':'#ffa9dc'):(night?'#21146e':'#7cc6ff'))}));
+ for(const[x,y]of[[3,5],[4,5],[3,6],[4,6],[8,5],[9,5],[8,6],[9,6],[6,7],[5,8],[6,8],[7,8]])px(ox+x*K,oy+y*K,K,K,'#fff')}
+const led=document.getElementById('led'),lc=led.getContext('2d');lc.imageSmoothingEnabled=false;lc.drawImage(low,0,0,C*P,W*P);
+lc.fillStyle=night?'rgba(12,5,54,.40)':'rgba(24,84,200,.13)';for(let x=0;x<=C;x++)lc.fillRect(x*P-1,0,3,850);for(let y=0;y<=W;y++)lc.fillRect(0,y*P-1,1680,3);
+lc.save();lc.globalCompositeOperation='screen';lc.globalAlpha=night?.42:.22;lc.filter='blur(16px)';lc.imageSmoothingEnabled=true;lc.drawImage(low,0,0,C*P,W*P);lc.restore();   // 光暈
+const v=lc.createLinearGradient(0,0,0,70);v.addColorStop(0,night?'#07023a90':'#0a3c9a50');v.addColorStop(1,'#0000');lc.fillStyle=v;lc.fillRect(0,0,1680,70);
+/* 房間 */
+const room=document.getElementById('room');room.src=night?'../../img/room.webp':'room-day.webp';await room.decode();
+/* 她 */
+const im=await load(`../portraits/plain-${pose}-full.png`),s=+(q.get('s')||.62),HX=+(q.get('x')||1660),HY=+(q.get('y')||520),X=HX-873*s,Y=HY-162*s,w=im.width*s,h=im.height*s;
+const TILT=+(q.get('r')??-2.5)*Math.PI/180,put=(c,dx=0,dy=0)=>{c.save();c.imageSmoothingQuality='high';c.translate(HX+dx,HY+700+dy);c.rotate(TILT);c.drawImage(im,X-HX,Y-HY-700,w,h);c.restore()};
+const cv=()=>{const c=Object.assign(document.createElement('canvas'),{width:2560,height:1440});return[c,c.getContext('2d')]};
+const[body,b]=cv();put(b);
+const tint=(op,fill)=>{b.globalCompositeOperation=op;b.fillStyle=fill;b.fillRect(0,0,2560,1440)};
+const[keep,kc]=cv();put(kc);
+if(night){const a=b.createLinearGradient(0,HY+260,0,1440);a.addColorStop(0,'#fff');a.addColorStop(1,'#b3a4ee');tint('multiply',a)}else{const a=b.createLinearGradient(0,HY+260,0,1440);a.addColorStop(0,'#fff');a.addColorStop(1,'#dcd6ff');tint('multiply',a)}
+const rim=(dx,dy,color,blur,op='screen')=>{const[r,rc]=cv();put(rc);rc.globalCompositeOperation='source-in';rc.fillStyle=color;rc.fillRect(0,0,2560,1440);rc.globalCompositeOperation='destination-out';put(rc,dx,dy);b.globalCompositeOperation=op;b.filter=`blur(${blur}px)`;b.drawImage(r,0,0);b.filter='none'};
+if(night){rim(9,3,'#8ff6ea',2.2);rim(-8,4,'#ff9be0',2.2)}else{rim(-10,5,'#fff6d8',2.4);rim(6,3,'#cfeaff',2)}
+b.globalCompositeOperation='destination-in';b.drawImage(keep,0,0);
+const H=document.getElementById('her').getContext('2d');
+H.save();H.shadowColor=night?'#0d0440d0':'#4a3aa890';H.shadowBlur=60;H.shadowOffsetX=-14;H.shadowOffsetY=18;H.drawImage(body,0,0);H.restore();
+H.save();H.shadowColor=night?'#b9a8ff90':'#ffffff80';H.shadowBlur=night?14:10;H.drawImage(body,0,0);H.restore();
+/* 標誌 */
+const L=document.getElementById('logo');L.src='../glitch-logo-on-dark.svg';await L.decode();const LH=+(q.get('lh')||(tag?300:372)),LW=LH*L.naturalWidth/L.naturalHeight,LX=+(q.get('lx')||(night?600:600));
+L.style.cssText+=`;height:${LH}px;width:${LW}px;left:${LX}px;top:${tag?530:534}px`;
+if(tag){const T=document.getElementById('tag');T.textContent='只有 4KB 記憶體的 AI VTuber';T.style.cssText+=`;left:${LX+20}px;top:${530+LH+22}px;color:${night?'#fff':'#2a1a86'}`}
+/* 飄的像素 */
+const F=document.getElementById('front').getContext('2d');const cols=night?['#8ff6ea','#ff9be0','#fff']:['#fff','#8fe9ff','#ffb8e6'];
+for(const[x,y,z,a,bl]of[[1290,560,22,1,0],[1322,600,14,1,0],[1262,640,12,.9,0],[1300,842,18,1,0],[1330,880,11,.9,0],[1980,868,13,.95,0],[1250,470,18,.9,0],[1218,430,11,.8,0],[300,1130,54,.5,9],[2380,1220,70,.45,12],[1080,1330,46,.45,9],[2470,330,40,.4,8]]){F.globalAlpha=a;F.filter=bl?`blur(${bl}px)`:'none';F.shadowColor=cols[(x+y)%3];F.shadowBlur=bl?0:14;F.fillStyle=cols[(x+y)%3];F.fillRect(x,y,z,z)}
+window.done=1;
+</script>
