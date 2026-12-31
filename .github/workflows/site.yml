@@ -3,8 +3,10 @@
 name: 更新並發佈官網
 on:
   push: { branches: [main] }
-  schedule: [{ cron: '7,37 * * * *' }]
+  # GitHub 的定時常常晚好幾小時，所以排密一點；要準時就從外面叫：gh workflow run site.yml -R glitch-4kb/glitch-4kb.github.io
+  schedule: [{ cron: '3,18,33,48 * * * *' }]
   workflow_dispatch:
+    inputs: { force: { description: 資料沒變也重新發佈, type: boolean, default: false } }
 permissions: { contents: write, pages: write, id-token: write }
 concurrency: site
 jobs:
@@ -23,8 +25,8 @@ jobs:
           git commit -qam '更新影片、日記與行程'
           git push || echo '有人剛好也在推，資料下一輪再存；這次照樣發佈'
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'schedule' || steps.data.outputs.changed == 'yes'
+        if: github.event_name == 'push' || inputs.force || steps.data.outputs.changed == 'yes'
         with: { path: . }
       - id: deploy
         uses: actions/deploy-pages@v5
-        if: github.event_name != 'schedule' || steps.data.outputs.changed == 'yes'
+        if: github.event_name == 'push' || inputs.force || steps.data.outputs.changed == 'yes'
